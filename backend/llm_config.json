@@ -1,0 +1,29 @@
+{
+  "active_provider": "gemma4",
+  "providers": {
+    "groq": {
+      "model": "llama-3.3-70b-versatile",
+      "temperature": 0.1
+    },
+    "gemini": {
+      "model": "gemini-2.5-flash",
+      "temperature": 0.1
+    },
+    "openai": {
+      "model": "gpt-4o",
+      "temperature": 0.1
+    },
+    "gemma4": {
+      "model": "gemma-4-31b-it",
+      "temperature": 0.1
+    },
+    "ollama": {
+      "model": "deepseek-r1:7b",
+      "temperature": 0.1
+    },
+    "ollama_qwen": {
+      "model": "qwen2.5vl:7b",
+      "temperature": 0.1
+    }
+  }
+}

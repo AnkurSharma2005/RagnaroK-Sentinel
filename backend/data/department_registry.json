@@ -1,0 +1,52 @@
+{
+  "departments": {
+    "IT Security": {
+      "name": "IT Security",
+      "domain": "Technology and Infrastructure",
+      "responsibilities": [
+        "Cybersecurity protocols",
+        "Core Banking System (CBS) updates",
+        "Data protection and privacy",
+        "Network infrastructure",
+        "Software deployment and patch management"
+      ],
+      "completed_tasks": []
+    },
+    "Risk Management": {
+      "name": "Risk Management",
+      "domain": "Risk Assessment and Mitigation",
+      "responsibilities": [
+        "Credit risk assessment",
+        "Operational risk management",
+        "Market risk and liquidity",
+        "Non-Performing Assets (NPA) classification",
+        "Provisioning norms"
+      ],
+      "completed_tasks": []
+    },
+    "Operations": {
+      "name": "Operations",
+      "domain": "Day-to-day Banking Operations",
+      "responsibilities": [
+        "KYC and AML procedures",
+        "Branch operations management",
+        "Payment systems and clearing",
+        "Customer service operations",
+        "Account management workflows"
+      ],
+      "completed_tasks": []
+    },
+    "Compliance": {
+      "name": "Compliance",
+      "domain": "Regulatory Adherence",
+      "responsibilities": [
+        "Regulatory reporting to RBI",
+        "Internal and external audits",
+        "Governance frameworks",
+        "Policy documentation updates",
+        "Monitoring regulatory adherence"
+      ],
+      "completed_tasks": []
+    }
+  }
+}

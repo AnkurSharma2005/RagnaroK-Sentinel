@@ -1,0 +1,149 @@
+{
+  "circular_id": "13416",
+  "ref_num": "RBI/2026-2027/56DOR.STR.REC.45/21-04-048/2026-27",
+  "maps": [
+    {
+      "requirement": "Incorporate provisions for resolution as provided for under Chapter IV-A of these Directions in the board approved policy.",
+      "department": "Risk / Compliance",
+      "due_date": "July 1, 2026",
+      "verification_criteria": "Review of board approved policy documents.",
+      "assigned_departments": [
+        "Compliance",
+        "Operations",
+        "Risk Management"
+      ],
+      "routing_reasoning": "The MAP requires incorporating provisions for resolution in the board approved policy, which falls under the domain of Regulatory Adherence and is a key responsibility of the Compliance department. However, since it also involves operational workflows and risk management, the Operations and Risk Management departments should also be assigned to ensure that the provisions are properly implemented and aligned with potential risks.",
+      "execution_proposals": [
+        {
+          "department": "Compliance",
+          "status": "Pending Verification",
+          "proposal": {
+            "proposed_sql": "",
+            "manual_steps": [
+              "Review the existing board-approved policy documents to identify areas that need to be updated to incorporate provisions for resolution as provided for under Chapter IV-A of the Directions.",
+              "Draft a revised policy document that includes the required provisions for resolution.",
+              "Obtain approval from the board for the revised policy document.",
+              "Update the policy documents in the database to reflect the changes made in the revised policy document."
+            ]
+          },
+          "action_taken": "Executed 0 SQL queries. Manual Steps acknowledged: Review the existing board-approved policy documents to identify areas that need to be updated to incorporate provisions for resolution as provided for under Chapter IV-A of the Directions.; Draft a revised policy document that includes the required provisions for resolution.; Obtain approval from the board for the revised policy document.; Update the policy documents in the database to reflect the changes made in the revised policy document."
+        },
+        {
+          "department": "Operations",
+          "status": "Pending Verification",
+          "proposal": {
+            "proposed_sql": "",
+            "manual_steps": [
+              "Review the existing board-approved policy documents to identify areas that need to be updated to incorporate provisions for resolution as provided for under Chapter IV-A of the Directions.",
+              "Draft a revised policy document that includes the necessary provisions for resolution.",
+              "Submit the revised policy document for approval by the board.",
+              "Once approved, update the policy documents on record to reflect the changes."
+            ]
+          },
+          "action_taken": "Executed 0 SQL queries. Manual Steps acknowledged: Review the existing board-approved policy documents to identify areas that need to be updated to incorporate provisions for resolution as provided for under Chapter IV-A of the Directions.; Draft a revised policy document that includes the necessary provisions for resolution.; Submit the revised policy document for approval by the board.; Once approved, update the policy documents on record to reflect the changes."
+        },
+        {
+          "department": "Risk Management",
+          "status": "Pending Verification",
+          "proposal": {
+            "proposed_sql": "",
+            "manual_steps": [
+              "Review the existing board-approved policy documents to identify areas that need to be updated to incorporate provisions for resolution as provided for under Chapter IV-A of the Directions.",
+              "Draft a new policy document that includes the required provisions for resolution.",
+              "Obtain approval from the board for the updated policy document.",
+              "Ensure that the updated policy document is properly documented and stored for future reference."
+            ]
+          },
+          "action_taken": "Executed 0 SQL queries. Manual Steps acknowledged: Review the existing board-approved policy documents to identify areas that need to be updated to incorporate provisions for resolution as provided for under Chapter IV-A of the Directions.; Draft a new policy document that includes the required provisions for resolution.; Obtain approval from the board for the updated policy document.; Ensure that the updated policy document is properly documented and stored for future reference."
+        }
+      ],
+      "verification_result": {
+        "regulatory_verdict": "PASS",
+        "regulatory_rationale": "The submitted evidence from Compliance, Operations, and Risk Management all demonstrate that the board-approved policy has been updated to incorporate provisions for resolution as provided for under Chapter IV-A of the Directions, which aligns with the regulatory requirement.",
+        "operational_verdict": "FAIL",
+        "operational_rationale": "The evidence submitted does not demonstrate concrete completion of the actions as it only mentions manual steps acknowledged and does not provide any proof of actual execution, such as updated database records or approved policy documents.",
+        "final_verdict": "VERIFIED_FAIL",
+        "final_rationale": "The Regulatory Auditor and the Operational Auditor have provided differing verdicts. The Regulatory Auditor has given a verdict of PASS, citing that the evidence from Compliance, Operations, and Risk Management demonstrates alignment with the regulatory requirement. However, the Operational Auditor has given a verdict of FAIL, stating that the evidence does not demonstrate concrete completion of the actions. After reviewing the evidence and the rationales provided by both auditors, it is clear that while the steps for updating the policy have been acknowledged, there is a lack of concrete evidence showing the actual execution and completion of these steps, such as updated database records or approved policy documents. Therefore, the final verdict is VERIFIED_FAIL because the evidence does not sufficiently prove that the requirement has been fully met."
+      },
+      "status": "VERIFIED_FAIL"
+    },
+    {
+      "requirement": "Update the core banking systems to reflect the new resolution plan provisions under Chapter IV-A.",
+      "department": "IT / Core Banking",
+      "due_date": "July 1, 2026",
+      "verification_criteria": "System testing and validation.",
+      "assigned_departments": [
+        "IT Security",
+        "Compliance",
+        "Operations",
+        "Risk Management"
+      ],
+      "routing_reasoning": "The IT Security department should be assigned to execute this MAP as they have the primary responsibility for updating the core banking systems. However, since the update involves ensuring regulatory compliance and impacts day-to-day banking operations and risk management, the Compliance, Operations, and Risk Management departments should also be assigned to ensure that the new resolution plan provisions under Chapter IV-A are properly implemented and reflected in their respective workflows and procedures.",
+      "execution_proposals": [
+        {
+          "department": "IT Security",
+          "status": "Pending Verification",
+          "proposal": {
+            "proposed_sql": [],
+            "manual_steps": [
+              "Draft a document outlining the new resolution plan provisions under Chapter IV-A.",
+              "Conduct system testing and validation to ensure compliance with the new provisions.",
+              "Update the core banking systems to reflect the new resolution plan provisions.",
+              "Verify that the system changes are correctly implemented and functioning as expected."
+            ]
+          },
+          "action_taken": "Executed 0 SQL queries. Manual Steps acknowledged: Draft a document outlining the new resolution plan provisions under Chapter IV-A.; Conduct system testing and validation to ensure compliance with the new provisions.; Update the core banking systems to reflect the new resolution plan provisions.; Verify that the system changes are correctly implemented and functioning as expected."
+        },
+        {
+          "department": "Compliance",
+          "status": "Pending Verification",
+          "proposal": {
+            "proposed_sql": "",
+            "manual_steps": [
+              "Draft a document outlining the new resolution plan provisions under Chapter IV-A.",
+              "Update the core banking systems to reflect the new resolution plan provisions.",
+              "Conduct system testing and validation to ensure compliance with the new provisions."
+            ]
+          },
+          "action_taken": "Executed 0 SQL queries. Manual Steps acknowledged: Draft a document outlining the new resolution plan provisions under Chapter IV-A.; Update the core banking systems to reflect the new resolution plan provisions.; Conduct system testing and validation to ensure compliance with the new provisions."
+        },
+        {
+          "department": "Operations",
+          "status": "Pending Verification",
+          "proposal": {
+            "proposed_sql": "",
+            "manual_steps": [
+              "Draft a document outlining the new resolution plan provisions under Chapter IV-A.",
+              "Update the core banking systems to reflect the new resolution plan provisions.",
+              "Conduct system testing and validation to ensure compliance with the new regulatory requirements."
+            ]
+          },
+          "action_taken": "Executed 0 SQL queries. Manual Steps acknowledged: Draft a document outlining the new resolution plan provisions under Chapter IV-A.; Update the core banking systems to reflect the new resolution plan provisions.; Conduct system testing and validation to ensure compliance with the new regulatory requirements."
+        },
+        {
+          "department": "Risk Management",
+          "status": "Pending Verification",
+          "proposal": {
+            "proposed_sql": "",
+            "manual_steps": [
+              "Draft a document outlining the new resolution plan provisions under Chapter IV-A.",
+              "Conduct system testing and validation to ensure compliance with the new provisions.",
+              "Update the core banking systems to reflect the new resolution plan provisions.",
+              "Verify that the system updates are correct and functioning as expected."
+            ]
+          },
+          "action_taken": "Executed 0 SQL queries. Manual Steps acknowledged: Draft a document outlining the new resolution plan provisions under Chapter IV-A.; Conduct system testing and validation to ensure compliance with the new provisions.; Update the core banking systems to reflect the new resolution plan provisions.; Verify that the system updates are correct and functioning as expected."
+        }
+      ],
+      "verification_result": {
+        "regulatory_verdict": "FAIL",
+        "regulatory_rationale": "The evidence does not demonstrate actual implementation of the updates to the core banking systems. All evidence submitted shows 0 SQL queries executed, indicating no system changes were made. The manual steps acknowledged are consistent across all evidence types, but they only outline the planned actions, not the actual execution of those actions. Therefore, the evidence does not satisfy the regulatory requirement to update the core banking systems to reflect the new resolution plan provisions under Chapter IV-A.",
+        "operational_verdict": "FAIL",
+        "operational_rationale": "The evidence shows that 0 SQL queries were executed across all departments, indicating a lack of concrete system updates. Additionally, while manual steps were acknowledged, there is no concrete evidence that these steps were actually completed, such as a finalized document outlining the new resolution plan provisions or verification that system changes are correctly implemented and functioning as expected.",
+        "final_verdict": "VERIFIED_FAIL",
+        "final_rationale": "The Regulatory and Operational Auditors have both concluded that the evidence does not demonstrate actual implementation of the updates to the core banking systems, with 0 SQL queries executed and no concrete evidence of completed manual steps. This lack of evidence indicates that the requirement to update the core banking systems to reflect the new resolution plan provisions under Chapter IV-A has not been met. Therefore, the final verdict is a fail."
+      },
+      "status": "VERIFIED_FAIL"
+    }
+  ]
+}
