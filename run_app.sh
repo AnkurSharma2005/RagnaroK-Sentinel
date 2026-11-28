@@ -3,6 +3,7 @@
 trap 'kill 0' SIGINT
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+export PATH="$HOME/.local/bin:$PATH"
 
 echo "========================================="
 echo "Starting RAGnarok Sentinel Stack"
