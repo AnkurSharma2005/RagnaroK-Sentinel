@@ -1,0 +1,4 @@
+*.pyc
+/__pycache__sudo du -xhd1 /home | sort -hr/
+/node_modules
+.venv

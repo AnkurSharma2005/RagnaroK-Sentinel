@@ -9,6 +9,7 @@ from app.services.llm_service import get_active_llm
 class VerifierState(TypedDict):
     requirement: str
     verification_criteria: str
+    success_metric: str
     evidence: str
     
     # Parallel Audit Outputs
@@ -36,22 +37,24 @@ class CCOOutput(BaseModel):
 # --- Nodes ---
 
 def regulatory_audit_node(state: VerifierState) -> Dict:
-    """Evaluates if the evidence perfectly aligns with the letter of the RBI circular."""
+    """Evaluates if the evidence satisfies the specific success metric of the requirement."""
     llm = get_active_llm().with_structured_output(AuditorOutput)
     
     prompt = ChatPromptTemplate.from_messages([
-        ("system", "You are the strict Regulatory Auditor for a bank. Your job is to read the regulatory requirement and check if the submitted evidence satisfies the letter of the law. You do not care about operations, only legal/regulatory alignment."),
+        ("system", "You are the strict Regulatory Auditor for a bank. Your job is to check if the submitted evidence satisfies the objective Success Metric for the requirement. You do not care about operations, only legal/regulatory compliance alignment."),
         ("user", """
 Requirement: {requirement}
+Success Metric: {success_metric}
 Submitted Evidence: {evidence}
 
-Evaluate if the evidence demonstrates compliance. Output PASS or FAIL and your rationale.
+Evaluate if the evidence satisfies the success metric. Output PASS or FAIL and your rationale.
 """)
     ])
     
     chain = prompt | llm
     result = chain.invoke({
         "requirement": state["requirement"],
+        "success_metric": state.get("success_metric") or "Not specified",
         "evidence": state["evidence"]
     })
     
@@ -60,6 +63,7 @@ Evaluate if the evidence demonstrates compliance. Output PASS or FAIL and your r
         "regulatory_rationale": result.rationale,
         "audits_completed": 1
     }
+
 
 def operational_audit_node(state: VerifierState) -> Dict:
     """Evaluates if the evidence represents a real, completed action."""

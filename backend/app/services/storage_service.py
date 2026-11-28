@@ -1,16 +1,12 @@
-import psycopg2
-from psycopg2.extras import DictCursor
-import os
-from dotenv import load_dotenv
-load_dotenv()
+import sqlite3
 from typing import List, Dict, Any
 from langchain_core.documents import Document
+from app.core.config import RBI_CACHE_DB_PATH
 from app.utils.helpers import parse_ref_num, clean_circular_text
 
-DB_PATH = "data/rbi_cache.db"
 
 def _get_connection():
-    return psycopg2.connect(os.environ.get("DATABASE_URL"))
+    return sqlite3.connect(RBI_CACHE_DB_PATH)
 
 def load_rag_documents(held_out_count: int = 10, max_docs: int = None) -> List[Document]:
     """
@@ -19,7 +15,8 @@ def load_rag_documents(held_out_count: int = 10, max_docs: int = None) -> List[D
     If max_docs is provided, it limits the total number of historical circulars returned (useful for testing).
     """
     conn = _get_connection()
-    cur = conn.cursor(cursor_factory=DictCursor)
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
     
     # Get total count
     cur.execute("SELECT COUNT(*) FROM circular_cache")
@@ -31,7 +28,7 @@ def load_rag_documents(held_out_count: int = 10, max_docs: int = None) -> List[D
         
     # Fetch oldest `limit` rows
     cur.execute(
-        "SELECT id, url, title, date, text_content FROM circular_cache ORDER BY scraped_at ASC LIMIT %s",
+        "SELECT id, url, title, date, text_content FROM circular_cache ORDER BY scraped_at ASC LIMIT ?",
         (limit,)
     )
     rows = cur.fetchall()
@@ -67,11 +64,12 @@ def get_held_out_circulars(limit: int = 10) -> List[Dict[str, Any]]:
     Returns them as a list of dictionaries.
     """
     conn = _get_connection()
-    cur = conn.cursor(cursor_factory=DictCursor)
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
     
     # Fetch newest `limit` rows (DESC order)
     cur.execute(
-        "SELECT id, url, title, date, text_content, scraped_at FROM circular_cache ORDER BY scraped_at DESC LIMIT %s",
+        "SELECT id, url, title, date, text_content, scraped_at FROM circular_cache ORDER BY scraped_at DESC LIMIT ?",
         (limit,)
     )
     rows = cur.fetchall()

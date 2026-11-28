@@ -1,8 +1,4 @@
-import psycopg2
-from psycopg2.extras import DictCursor
-import os
-from dotenv import load_dotenv
-load_dotenv()
+import sqlite3
 import os
 import sys
 from datetime import date, datetime
@@ -16,26 +12,24 @@ def main():
     db_path = os.path.join(data_dir, "dummy_bank.db")
     print(f"Initializing Dummy Bank Database at: {db_path}")
     
-    conn = psycopg2.connect(os.environ.get("DATABASE_URL"))
-    c = conn.cursor(cursor_factory=DictCursor)
+    if os.path.exists(db_path):
+        print("Database already exists. Overwriting to re-initialize...")
+        try:
+            os.remove(db_path)
+        except Exception as e:
+            print(f"Error removing existing database: {e}")
+            sys.exit(1)
+            
+    conn = sqlite3.connect(db_path)
+    c = conn.cursor()
     
-    # Drop existing tables
-    c.execute("""
-        DROP TABLE IF EXISTS compliance_records CASCADE;
-        DROP TABLE IF EXISTS it_security_settings CASCADE;
-        DROP TABLE IF EXISTS ppi_issuances CASCADE;
-        DROP TABLE IF EXISTS atm_terminals CASCADE;
-        DROP TABLE IF EXISTS credit_exposures CASCADE;
-        DROP TABLE IF EXISTS loans CASCADE;
-        DROP TABLE IF EXISTS accounts CASCADE;
-        DROP TABLE IF EXISTS customers CASCADE;
-        DROP TABLE IF EXISTS bank_profile CASCADE;
-    """)
+    # Enable foreign keys
+    c.execute("PRAGMA foreign_keys = ON")
     
     # 1. Create bank_profile table
     c.execute("""
         CREATE TABLE bank_profile (
-            id SERIAL PRIMARY KEY,
+            id INTEGER PRIMARY KEY,
             bank_name TEXT NOT NULL,
             bank_type TEXT NOT NULL,
             tier_1_capital REAL NOT NULL,
@@ -49,7 +43,7 @@ def main():
     # 2. Create customers table
     c.execute("""
         CREATE TABLE customers (
-            customer_id SERIAL PRIMARY KEY,
+            customer_id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             pan TEXT UNIQUE NOT NULL,
             aadhaar TEXT UNIQUE NOT NULL,
@@ -62,7 +56,7 @@ def main():
     # 3. Create accounts table
     c.execute("""
         CREATE TABLE accounts (
-            account_id SERIAL PRIMARY KEY,
+            account_id INTEGER PRIMARY KEY AUTOINCREMENT,
             customer_id INTEGER NOT NULL,
             account_type TEXT NOT NULL CHECK(account_type IN ('SAVINGS', 'CURRENT', 'TERM_DEPOSIT')),
             balance REAL NOT NULL DEFAULT 0.0,
@@ -75,7 +69,7 @@ def main():
     # 4. Create loans table
     c.execute("""
         CREATE TABLE loans (
-            loan_id SERIAL PRIMARY KEY,
+            loan_id INTEGER PRIMARY KEY AUTOINCREMENT,
             customer_id INTEGER NOT NULL,
             loan_type TEXT NOT NULL CHECK(loan_type IN ('HOUSING', 'COMMERCIAL', 'MSME', 'PERSONAL')),
             approved_amount REAL NOT NULL,
@@ -92,7 +86,7 @@ def main():
     # 5. Create credit_exposures table
     c.execute("""
         CREATE TABLE credit_exposures (
-            id SERIAL PRIMARY KEY,
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
             borrower_name TEXT NOT NULL,
             individual_exposure_amount REAL NOT NULL,
             group_exposure_amount REAL NOT NULL,
@@ -104,7 +98,7 @@ def main():
     # 6. Create atm_terminals table
     c.execute("""
         CREATE TABLE atm_terminals (
-            terminal_id SERIAL PRIMARY KEY,
+            terminal_id INTEGER PRIMARY KEY AUTOINCREMENT,
             operator_type TEXT NOT NULL CHECK(operator_type IN ('BANK_OWNED', 'WHITE_LABEL')),
             location TEXT NOT NULL,
             status TEXT NOT NULL CHECK(status IN ('ACTIVE', 'INACTIVE')),
@@ -115,7 +109,7 @@ def main():
     # 7. Create ppi_issuances table
     c.execute("""
         CREATE TABLE ppi_issuances (
-            ppi_id SERIAL PRIMARY KEY,
+            ppi_id INTEGER PRIMARY KEY AUTOINCREMENT,
             customer_id INTEGER NOT NULL,
             ppi_type TEXT NOT NULL CHECK(ppi_type IN ('SMALL_PPI', 'FULL_KYC_PPI')),
             limit_amount REAL NOT NULL,
@@ -137,7 +131,7 @@ def main():
     # 9. Create compliance_records table (audit tracking of historical circulars)
     c.execute("""
         CREATE TABLE compliance_records (
-            id SERIAL PRIMARY KEY,
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
             circular_id TEXT NOT NULL,
             ref_num TEXT NOT NULL,
             department_assigned TEXT NOT NULL,
@@ -175,7 +169,7 @@ def main():
     ]
     c.executemany("""
         INSERT INTO customers (name, pan, aadhaar, kyc_status, kyc_last_updated, risk_classification)
-        VALUES (%s, %s, %s, %s, %s, %s)
+        VALUES (?, ?, ?, ?, ?, ?)
     """, customers_data)
     
     # 3. Seed accounts (With normal balances and active/dormant status according to standards)
@@ -193,7 +187,7 @@ def main():
     ]
     c.executemany("""
         INSERT INTO accounts (customer_id, account_type, balance, status, created_at)
-        VALUES (%s, %s, %s, %s, %s)
+        VALUES (?, ?, ?, ?, ?)
     """, accounts_data)
     
     # 4. Seed loans (Aligned with Asset Classification and Provisioning Rules)
@@ -215,7 +209,7 @@ def main():
     ]
     c.executemany("""
         INSERT INTO loans (customer_id, loan_type, approved_amount, outstanding_balance, interest_rate, days_past_due, asset_classification, provision_amount, stressed_asset_resolution_status)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, loans_data)
     
     # 5. Seed credit_exposures (Aligned with concentration risk management limits)
@@ -231,7 +225,7 @@ def main():
     ]
     c.executemany("""
         INSERT INTO credit_exposures (borrower_name, individual_exposure_amount, group_exposure_amount, individual_limit, group_limit)
-        VALUES (%s, %s, %s, %s, %s)
+        VALUES (?, ?, ?, ?, ?)
     """, exposures_data)
     
     # 6. Seed atm_terminals (White Label ATMs audit tracking compliance)
@@ -242,7 +236,7 @@ def main():
     ]
     c.executemany("""
         INSERT INTO atm_terminals (operator_type, location, status, last_audit_date)
-        VALUES (%s, %s, %s, %s)
+        VALUES (?, ?, ?, ?)
     """, terminals_data)
     
     # 7. Seed ppi_issuances (PPI limits: Small PPI limit = 10k, Full KYC PPI limit = 200k)
@@ -254,7 +248,7 @@ def main():
     ]
     c.executemany("""
         INSERT INTO ppi_issuances (customer_id, ppi_type, limit_amount, current_balance, status)
-        VALUES (%s, %s, %s, %s, %s)
+        VALUES (?, ?, ?, ?, ?)
     """, ppi_data)
     
     # 8. Seed it_security_settings (IT cyber security compliance rules)
@@ -267,7 +261,7 @@ def main():
     ]
     c.executemany("""
         INSERT INTO it_security_settings (setting_key, setting_value, last_updated_at)
-        VALUES (%s, %s, %s)
+        VALUES (?, ?, ?)
     """, security_data)
     
     # 9. Seed compliance_records (History of complying with the first 5 older circulars)
@@ -280,7 +274,7 @@ def main():
     ]
     c.executemany("""
         INSERT INTO compliance_records (circular_id, ref_num, department_assigned, action_taken, status, verified_at)
-        VALUES (%s, %s, %s, %s, %s, %s)
+        VALUES (?, ?, ?, ?, ?, ?)
     """, compliance_data)
     
     conn.commit()

@@ -1,0 +1,85 @@
+INFO:     Will watch for changes in these directories: ['/home/spyder/RagnaroK/backend']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [65101] using StatReload
+INFO:     Started server process [65118]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:47572 - "POST /api/pqc/handshake HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47588 - "GET /api/circulars/13426/pdf HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:35266 - "OPTIONS /api/pqc/handshake HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35266 - "POST /api/pqc/handshake HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35266 - "GET /api/circulars/13426/export-pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35274 - "GET /api/circulars/13426/pdf HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:35274 - "GET /api/circulars/13426/pdf HTTP/1.1" 404 Not Found
+WARNING:  StatReload detected changes in 'app/middleware/pqc_middleware.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [65118]
+INFO:     Started server process [67073]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:49332 - "POST /api/pqc/handshake HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49332 - "GET /api/circulars/13426/export-pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49344 - "GET /api/circulars/13426/pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52214 - "GET /api/circulars/13426/export-pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37950 - "GET /api/circulars/13426/pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37952 - "OPTIONS /api/circulars/13426/export-pdf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37952 - "GET /api/circulars/13426/export-pdf HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'app/services/pdf_generator_service.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [67073]
+INFO:     Started server process [67514]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'scripts/test_http_pdf.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [67514]
+INFO:     Started server process [68084]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:56632 - "GET /api/circulars/13426/export-pdf HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56642 - "GET /api/circulars/13426/export-pdf HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:48060 - "POST /api/pqc/handshake HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48060 - "OPTIONS /api/audit-logs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48066 - "OPTIONS /api/circulars HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48060 - "OPTIONS /api/circulars HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48066 - "OPTIONS /api/audit-logs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48060 - "GET /api/audit-logs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48066 - "GET /api/circulars HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48060 - "GET /api/audit-logs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48078 - "GET /api/circulars HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48078 - "GET /api/circulars/13426/export-pdf HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'app/services/pdf_generator_service.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [68084]
+INFO:     Started server process [68755]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app/services/pdf_generator_service.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [68755]
+INFO:     Started server process [68785]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'scripts/test_http_pdf.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [68785]
+INFO:     Started server process [69495]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [69495]
+INFO:     Stopping reloader process [65101]

@@ -1,100 +1,192 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { 
-  LayoutDashboard, 
-  Upload, 
-  FileText, 
-  Scale, 
-  Kanban, 
-  Network, 
-  Activity, 
-  ShieldCheck, 
-  FolderOpen, 
-  Zap, 
-  History, 
-  BarChart3, 
-  FileSpreadsheet, 
-  Settings,
-  ChevronLeft
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import {
+  LayoutDashboard,
+  Building2,
+  ShieldCheck,
+  MessageSquare,
+  Inbox,
+  History,
+  Workflow,
+  FileText,
+  ChevronLeft,
+  ChevronRight,
+  Search
 } from "lucide-react";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+
+const PUBLIC_ROUTES = ["/login", "/register", "/land"];
+
+function SidebarShell({ collapsed = false }: { collapsed?: boolean }) {
+  return (
+    <aside
+      className={`bg-slate-50 hidden md:flex shrink-0 border-r border-slate-200 h-screen sticky top-0 print:hidden ${
+        collapsed ? "w-16" : "w-64"
+      }`}
+      aria-hidden="true"
+    />
+  );
+}
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    router.push("/login");
+  };
+
+  if (PUBLIC_ROUTES.includes(pathname)) {
+    return null;
+  }
+
+  if (!mounted) {
+    return <SidebarShell collapsed={isCollapsed} />;
+  }
   const links = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/upload", label: "Upload", icon: Upload },
-    { href: "/documents", label: "Documents", icon: FileText },
-    { href: "/obligations", label: "Obligations", icon: Scale },
-    { href: "/map-board", label: "MAP Board", icon: Kanban },
-    { href: "/knowledge-graph", label: "Knowledge Graph", icon: Network },
-    { href: "/drift-analyzer", label: "Drift Analyzer", icon: Activity },
-    { href: "/readiness", label: "Readiness", icon: ShieldCheck },
-    { href: "/evidence", label: "Evidence", icon: FolderOpen },
-    { href: "/impact", label: "Impact", icon: Zap },
-    { href: "/audit-trail", label: "Audit Trail", icon: History },
-    { href: "/analytics", label: "Analytics", icon: BarChart3 },
-    { href: "/reports", label: "Reports", icon: FileSpreadsheet },
-    { href: "/settings", label: "Settings", icon: Settings },
+    { href: "/", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/tasks", label: "Task Inbox", icon: Inbox },
+    { href: "/debate", label: "Agent Debate", icon: MessageSquare },
+    { href: "/departments", label: "Departments", icon: Building2 },
+    { href: "/audit", label: "Audit Trail", icon: History },
+    { href: "/library", label: "Compliance Library", icon: FileText },
+    { href: "/rag", label: "RAG Explorer", icon: Search },
+    { href: "/workflow", label: "Workflow", icon: Workflow },
   ];
 
   return (
-    <aside className="w-64 bg-[#050a16] text-slate-300 flex flex-col hidden md:flex border-r border-[#1b294a] h-screen sticky top-0 shrink-0 z-50">
-      {/* Branding Header */}
-      <div className="p-6 border-b border-[#1b294a] flex items-center gap-3">
-        <div className="p-1.5 rounded-lg bg-blue-600/10 border border-blue-500/20">
-          <ShieldCheck className="w-7 h-7 text-blue-500" />
+    <aside
+      className={`bg-white text-slate-800 flex flex-col hidden md:flex border-r border-slate-200/80 h-screen sticky top-0 transition-all duration-300 ease-in-out print:hidden ${isCollapsed ? "w-[68px]" : "w-64"
+        }`}
+    >
+      {/* Header / Logo */}
+      <div className={`p-4 flex items-center justify-between ${isCollapsed ? "justify-center" : ""}`}>
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+            <ShieldCheck className="w-5 h-5 text-white" />
+          </div>
+          {!isCollapsed && (
+            <div className="min-w-0">
+              <h1 className="text-[15px] font-bold tracking-tight text-slate-900 truncate">
+                RagnaroK
+              </h1>
+              <p className="text-[9px] font-medium text-slate-400 uppercase tracking-widest font-mono">
+                Sentinel
+              </p>
+            </div>
+          )}
         </div>
-        <div>
-          <h1 className="text-md font-bold tracking-wider text-white uppercase leading-none">Suraksha OS</h1>
-          <p className="text-[9px] font-semibold text-blue-400 tracking-widest uppercase mt-1">AI Compliance</p>
-        </div>
+        {!isCollapsed && (
+          <button
+            onClick={() => setIsCollapsed(true)}
+            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
+            title="Collapse Sidebar"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        )}
       </div>
-      
-      {/* Navigation List */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5 scrollbar-thin scrollbar-thumb-slate-800">
+
+      <Separator className="opacity-60" />
+
+      {/* Toggle Button when Collapsed */}
+      {isCollapsed && (
+        <div className="flex justify-center py-2.5">
+          <button
+            onClick={() => setIsCollapsed(false)}
+            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
+            title="Expand Sidebar"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Navigation Links */}
+      <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto overflow-x-hidden">
         {links.map((link) => {
           const Icon = link.icon;
-          // Active if pathname matches or if it's the root matching dashboard
-          const isActive = pathname === link.href || (link.href === "/dashboard" && pathname === "/");
-          
-          return (
-            <Link 
-              key={link.href} 
+          const isActive = pathname === link.href;
+
+          const linkContent = (
+            <Link
+              key={link.href}
               href={link.href}
-              className={`group flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                isActive 
-                  ? "bg-[#0d162d]/80 text-white border-r-[3px] border-blue-500" 
-                  : "hover:bg-[#0d162d]/40 hover:text-slate-100 text-slate-400"
-              }`}
+              className={`group relative flex items-center rounded-lg text-[13px] font-medium transition-all duration-200 ${isCollapsed ? "justify-center p-2.5" : "gap-3 px-3 py-2.5"
+                } ${isActive
+                  ? "bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-200/60"
+                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                }`}
             >
-              <div className="flex items-center gap-3">
-                <Icon className={`w-[18px] h-[18px] transition-colors ${
-                  isActive ? "text-blue-400" : "text-slate-500 group-hover:text-slate-300"
-                }`} />
-                <span>{link.label}</span>
-              </div>
+              {isActive && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-blue-600 transition-all duration-300" />
+              )}
+              <Icon className={`w-[18px] h-[18px] shrink-0 transition-colors duration-200 ${isActive ? "text-blue-600" : "text-slate-400 group-hover:text-slate-600"}`} />
+              {!isCollapsed && <span className="truncate">{link.label}</span>}
             </Link>
           );
+
+          if (isCollapsed) {
+            return (
+              <Tooltip key={link.href}>
+                <TooltipTrigger render={linkContent} />
+                <TooltipContent side="right" sideOffset={8}>
+                  {link.label}
+                </TooltipContent>
+              </Tooltip>
+            );
+          }
+
+          return linkContent;
         })}
       </nav>
-      
-      {/* Footer / Profile Collapsed indicator */}
-      <div className="p-4 border-t border-[#1b294a] bg-[#03060f] flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-[#1e293b] border border-[#1b294a] flex items-center justify-center font-bold text-xs text-white">
-            N
-          </div>
-          <div className="text-xs">
-            <p className="font-semibold text-slate-200">Compliance Unit</p>
-            <p className="text-slate-500 text-[10px]">Sentinel Node</p>
-          </div>
+
+      <Separator className="opacity-60" />
+
+      {/* User Footer */}
+      <div className={`p-4 ${isCollapsed ? "flex justify-center" : ""}`}>
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar className="w-8 h-8 shrink-0">
+            <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-xs font-bold">
+              AD
+            </AvatarFallback>
+          </Avatar>
+          {!isCollapsed && (
+            <div className="text-sm min-w-0">
+              <p className="font-semibold text-slate-800 truncate text-[13px]">Admin User</p>
+              <p className="text-slate-400 text-[11px] truncate">Chief Compliance</p>
+            </div>
+          )}
         </div>
-        <button className="p-1.5 rounded-md text-slate-500 hover:text-slate-200 hover:bg-[#0d162d] transition-colors">
-          <ChevronLeft className="w-4 h-4" />
-        </button>
+        {!isCollapsed ? (
+          <button
+            onClick={handleLogout}
+            className="w-full mt-2 flex items-center justify-center gap-2 py-1.5 px-3 border border-slate-200 hover:bg-red-50 hover:text-red-600 text-slate-600 rounded-lg text-xs font-semibold transition-colors cursor-pointer select-none"
+          >
+            <div className="w-3.5 h-3.5" /> Sign Out
+          </button>
+        ) : (
+          <button
+            onClick={handleLogout}
+            title="Sign Out"
+            className="mt-2 p-1.5 border border-slate-200 hover:bg-red-50 hover:text-red-600 text-slate-600 rounded-lg transition-colors cursor-pointer"
+          >
+            <div className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </aside>
   );

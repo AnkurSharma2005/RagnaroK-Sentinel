@@ -1,29 +1,68 @@
-const API_BASE = "http://localhost:8000/api";
+import api from './api-client';
+import type { AuditLog, Circular, DashboardStats, ReadinessEntry } from './types';
 
-export async function fetchStats() {
-  const res = await fetch(`${API_BASE}/stats`, { cache: 'no-store' });
-  if (!res.ok) throw new Error("Failed to fetch stats");
-  return res.json();
+export async function fetchStats(): Promise<DashboardStats> {
+  const res = await api.get('/api/stats');
+  return res.data;
 }
 
-export async function fetchCirculars() {
-  const res = await fetch(`${API_BASE}/circulars`, { cache: 'no-store' });
-  if (!res.ok) throw new Error("Failed to fetch circulars");
-  return res.json();
+export async function fetchCirculars(): Promise<Circular[]> {
+  const res = await api.get('/api/circulars');
+  return res.data;
 }
 
-export async function fetchDepartments() {
-  const res = await fetch(`${API_BASE}/departments`, { cache: 'no-store' });
-  if (!res.ok) throw new Error("Failed to fetch departments");
-  return res.json();
+export async function fetchDepartments(): Promise<Record<string, unknown>> {
+  const res = await api.get('/api/departments');
+  return res.data;
 }
 
-export async function submitEvidence(mapId: number, payload: any) {
-  const res = await fetch(`${API_BASE}/maps/${mapId}/submit-evidence`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+export async function submitEvidence(
+  mapId: number,
+  actionTaken: string,
+  sqlQuery?: string,
+  file?: File | null
+) {
+  const formData = new FormData();
+  formData.append('action_taken', actionTaken);
+  if (sqlQuery) {
+    formData.append('sql_query', sqlQuery);
+  }
+  if (file) {
+    formData.append('file', file);
+  }
+  const res = await api.post(`/api/maps/${mapId}/submit-evidence`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
   });
-  if (!res.ok) throw new Error("Failed to submit evidence");
-  return res.json();
+  return res.data;
+}
+
+export async function fetchAuditLogs(): Promise<AuditLog[]> {
+  const res = await api.get('/api/audit-logs');
+  return res.data;
+}
+
+export async function uploadDocument(file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await api.post('/api/pdf/parse', formData);
+  return res.data;
+}
+
+export async function fetchReadiness(): Promise<ReadinessEntry[]> {
+  const res = await api.get('/api/readiness');
+  return res.data;
+}
+
+export async function recomputeReadiness() {
+  const res = await api.post('/api/readiness/recompute');
+  return res.data;
+}
+
+export async function uploadEvidence(mapId: number, file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await api.post(`/api/maps/${mapId}/upload-evidence`, formData);
+  return res.data;
 }

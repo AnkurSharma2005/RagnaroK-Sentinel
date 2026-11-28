@@ -1,8 +1,4 @@
-import psycopg2
-from psycopg2.extras import DictCursor
-import os
-from dotenv import load_dotenv
-load_dotenv()
+import sqlite3
 import os
 import sys
 
@@ -256,8 +252,8 @@ def main():
         print(f"Error: Database not found at {db_path}. Please run init_dummy_bank.py first.")
         sys.exit(1)
         
-    conn = psycopg2.connect(os.environ.get("DATABASE_URL"))
-    c = conn.cursor(cursor_factory=DictCursor)
+    conn = sqlite3.connect(db_path)
+    c = conn.cursor()
     
     print("=" * 80)
     print("🏦  DUMMY BANK COMPLIANCE & STATUS REPORT  🏦")

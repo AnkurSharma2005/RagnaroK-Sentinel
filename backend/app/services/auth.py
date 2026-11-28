@@ -8,8 +8,10 @@ import sqlite3
 import time
 from typing import Any, Dict
 
-BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DB_PATH = os.path.join(BACKEND_DIR, "data", "pipeline_state.db")
+from app.core.config import PIPELINE_DB_PATH
+
+BACKEND_DIR = PIPELINE_DB_PATH.parent.parent
+DB_PATH = str(PIPELINE_DB_PATH)
 JWT_SECRET = os.getenv("JWT_SECRET", "super-secret-key-ragnarok-sentinel")
 
 
@@ -102,6 +104,17 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 def register_user(username: str, password: str, role: str = "user") -> Dict[str, Any]:
     """Registers a new user in the database."""
+    allowed_roles = {
+        "user",
+        "Compliance",
+        "IT Security",
+        "Risk Management",
+        "Operations",
+        "compliance_officer",
+    }
+    if role not in allowed_roles:
+        role = "user"
+
     init_users_db()
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()

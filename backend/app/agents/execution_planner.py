@@ -1,9 +1,5 @@
 import os
-import psycopg2
-from psycopg2.extras import DictCursor
-import os
-from dotenv import load_dotenv
-load_dotenv()
+import sqlite3
 import json
 from typing import List, Dict, Any
 from langsmith import traceable
@@ -20,28 +16,12 @@ DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__)
 def get_db_schema() -> str:
     """Returns the DDL schema of all tables in the dummy bank database."""
     try:
-        conn = psycopg2.connect(os.environ.get("DATABASE_URL"))
-        cursor = conn.cursor(cursor_factory=DictCursor)
-        cursor.execute("""
-            SELECT table_name, column_name, data_type 
-            FROM information_schema.columns 
-            WHERE table_schema = 'public'
-            ORDER BY table_name, ordinal_position;
-        """)
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute("SELECT sql FROM sqlite_master WHERE type='table';")
         schemas = cursor.fetchall()
         conn.close()
-        
-        # Format the schema for the agent
-        formatted = ""
-        current_table = None
-        for row in schemas:
-            if row['table_name'] != current_table:
-                if current_table is not None:
-                    formatted += "\n"
-                current_table = row['table_name']
-                formatted += f"TABLE: {current_table}\n"
-            formatted += f" - {row['column_name']} ({row['data_type']})\n"
-        return formatted
+        return "\n\n".join([schema[0] for schema in schemas if schema[0] is not None])
     except Exception as e:
         return f"Error retrieving schema: {str(e)}"
 
@@ -53,9 +33,10 @@ def run_sql_select(query: str) -> str:
         return "Error: Only SELECT queries are permitted for exploration."
     
     try:
-        conn = psycopg2.connect(os.environ.get("DATABASE_URL"))
+        conn = sqlite3.connect(DB_PATH)
         # return rows as dicts for better formatting
-        cursor = conn.cursor(cursor_factory=DictCursor)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
         cursor.execute(query)
         rows = cursor.fetchall()
         conn.close()
@@ -89,7 +70,16 @@ def generate_batch_execution_proposals(maps_data: List[Dict[str, Any]], departme
     
     maps_text = ""
     for m in maps_data:
-        maps_text += f"MAP ID: {m.get('map_id')}\nRequirement: {m.get('requirement')}\nVerification Criteria: {m.get('verification_criteria')}\nDue Date: {m.get('due_date')}\n\n"
+        maps_text += (
+            f"MAP ID: {m.get('map_id')}\n"
+            f"Requirement: {m.get('requirement')}\n"
+            f"Clause Reference: {m.get('clause_reference')}\n"
+            f"Action Type: {m.get('action_type')}\n"
+            f"Success Metric: {m.get('success_metric')}\n"
+            f"Evidence Type: {m.get('evidence_type')}\n"
+            f"Verification Criteria: {m.get('verification_criteria')}\n"
+            f"Due Date: {m.get('due_date')}\n\n"
+        )
         
     system_prompt = f"""You are an autonomous Execution Agent for the {department} department at RAGnarok Sentinel Bank.
 Your goal is to propose concrete execution plans to make the bank compliant with a list of new regulatory Measurable Action Points (MAPs).
@@ -103,8 +93,10 @@ Analyze the following MAPs:
 
 INSTRUCTIONS:
 1. Inspect the database schema and current records to understand what needs to be changed to satisfy these requirements.
-2. For each MAP, if it requires updating system values, write the exact SQL UPDATE or INSERT statements.
-3. For each MAP, if the requirement is entirely procedural, write out the manual steps and leave proposed_sql empty.
+2. For each MAP:
+   - If the Action Type is 'SYSTEM_CHANGE', write the exact SQL UPDATE or INSERT statements in proposed_sql that will update the database state to be compliant.
+   - If the Action Type is 'PROCEDURAL' or 'REPORTING', write out the manual steps in manual_steps and leave proposed_sql empty.
+3. Keep rationale concise, justifying the actions based on the Success Metric.
 4. Output your final proposed plan as a JSON array where each object matches the ExecutionProposal format (including map_id, rationale, proposed_sql, manual_steps). ONLY output the JSON array.
 
 Analyze carefully, run SELECT queries if needed, and finalize your proposals.

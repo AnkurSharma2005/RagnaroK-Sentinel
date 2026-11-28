@@ -52,3 +52,68 @@ def clean_circular_text(text: str) -> str:
     # e.g., "Reserve Bank of India", "All Scheduled Commercial Banks", etc.
     
     return text.strip()
+
+def calculate_fallback_due_date(circular_text: str, scraped_at_str: Optional[str] = None) -> str:
+    """
+    Finds the circular date in the text (e.g. 'January 1, 2026') or falls back
+    to scraped_at date, then calculates the date exactly 6 months later,
+    returning it in YYYY-MM-DD format.
+    """
+    from datetime import datetime, date
+    import calendar
+    
+    # Try to find a date in the text
+    # Standard RBI format: 'January 1, 2026' or 'August 18, 2024' or 'April 01, 2026'
+    months = [
+        "january", "february", "march", "april", "may", "june",
+        "july", "august", "september", "october", "november", "december"
+    ]
+    months_pat = "|".join(months)
+    
+    # Pattern 1: January 1, 2525
+    match = re.search(rf"\b({months_pat})\s+(\d{{1,2}}),\s+(\d{{4}})\b", circular_text, re.IGNORECASE)
+    
+    # Pattern 2: 1 January 2525
+    if not match:
+        match = re.search(rf"\b(\d{{1,2}})\s+({months_pat})\s+(\d{{4}})\b", circular_text, re.IGNORECASE)
+        
+    base_date = None
+    if match:
+        try:
+            groups = match.groups()
+            if groups[0].lower() in months:
+                month_name, day_str, year_str = groups
+            else:
+                day_str, month_name, year_str = groups
+                
+            month_num = months.index(month_name.lower()) + 1
+            day_num = int(day_str)
+            year_num = int(year_str)
+            base_date = date(year_num, month_num, day_num)
+        except Exception:
+            pass
+            
+    # Fallback to scraped_at
+    if not base_date and scraped_at_str:
+        try:
+            # scraped_at format: '2026-06-12 17:05:37'
+            base_date = datetime.strptime(scraped_at_str.split()[0], "%Y-%m-%d").date()
+        except Exception:
+            pass
+            
+    # Absolute fallback to today
+    if not base_date:
+        base_date = date.today()
+        
+    # Add exactly 6 months
+    month = base_date.month - 1 + 6
+    year = base_date.year + (month // 12)
+    month = (month % 12) + 1
+    
+    # Clamp day to month range
+    last_day = calendar.monthrange(year, month)[1]
+    day = min(base_date.day, last_day)
+    
+    res_date = date(year, month, day)
+    return res_date.strftime("%Y-%m-%d")
+

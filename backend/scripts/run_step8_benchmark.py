@@ -1,9 +1,5 @@
 import os
-import psycopg2
-from psycopg2.extras import DictCursor
-import os
-from dotenv import load_dotenv
-load_dotenv()
+import sqlite3
 import random
 from dotenv import load_dotenv
 from langsmith import Client
@@ -30,11 +26,12 @@ def setup_dataset_and_run():
     # 1. Fetch 1 random circular from the database
     db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "pipeline_state.db")
     if not os.path.exists(db_path):
-        print(f"❌ ERROR: Database not found at {db_path}. Run setup_pipeline_db.py first.")
+        print(f"ERROR: Database not found at {db_path}. Run: python -m app.cli setup db")
         return
 
-    conn = psycopg2.connect(os.environ.get("DATABASE_URL"))
-    cursor = conn.cursor(cursor_factory=DictCursor)
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
     
     cursor.execute("SELECT * FROM circulars ORDER BY RANDOM() LIMIT 1")
     circular = cursor.fetchone()
@@ -86,7 +83,7 @@ def setup_dataset_and_run():
         "criteria",
         config={
             "criteria": {
-                "accuracy": "Does the extracted text accurately reflect the actionable compliance requirements of the input circular without hallucinating%s"
+                "accuracy": "Does the extracted text accurately reflect the actionable compliance requirements of the input circular without hallucinating?"
             }
         }
     )
@@ -95,7 +92,7 @@ def setup_dataset_and_run():
         "criteria",
         config={
             "criteria": {
-                "conciseness": "Are the extracted action points concise, avoiding unnecessary boilerplate text%s"
+                "conciseness": "Are the extracted action points concise, avoiding unnecessary boilerplate text?"
             }
         }
     )

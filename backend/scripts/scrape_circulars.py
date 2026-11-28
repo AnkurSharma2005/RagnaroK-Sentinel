@@ -2,11 +2,7 @@ import os
 import sys
 import json
 import time
-import psycopg2
-from psycopg2.extras import DictCursor
-import os
-from dotenv import load_dotenv
-load_dotenv()
+import sqlite3
 import argparse
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
@@ -16,8 +12,8 @@ OUTPUT_JSON = os.path.join(os.path.dirname(__file__), "..", "data", "scraped_cir
 
 def init_cache_db():
     os.makedirs(os.path.dirname(CACHE_DB), exist_ok=True)
-    conn = psycopg2.connect(os.environ.get("DATABASE_URL"))
-    c = conn.cursor(cursor_factory=DictCursor)
+    conn = sqlite3.connect(CACHE_DB)
+    c = conn.cursor()
     c.execute("""
         CREATE TABLE IF NOT EXISTS circular_cache (
             id TEXT PRIMARY KEY,
@@ -32,9 +28,9 @@ def init_cache_db():
     conn.close()
 
 def get_cached_circular(circular_id):
-    conn = psycopg2.connect(os.environ.get("DATABASE_URL"))
-    c = conn.cursor(cursor_factory=DictCursor)
-    c.execute("SELECT title, date, text_content FROM circular_cache WHERE id = %s", (circular_id,))
+    conn = sqlite3.connect(CACHE_DB)
+    c = conn.cursor()
+    c.execute("SELECT title, date, text_content FROM circular_cache WHERE id = ?", (circular_id,))
     row = c.fetchone()
     conn.close()
     if row:
@@ -42,16 +38,11 @@ def get_cached_circular(circular_id):
     return None
 
 def save_to_cache(circular_id, url, title, date, text_content):
-    conn = psycopg2.connect(os.environ.get("DATABASE_URL"))
-    c = conn.cursor(cursor_factory=DictCursor)
+    conn = sqlite3.connect(CACHE_DB)
+    c = conn.cursor()
     c.execute("""
-        INSERT INTO circular_cache (id, url, title, date, text_content)
-        VALUES (%s, %s, %s, %s, %s)
-        ON CONFLICT (id) DO UPDATE SET 
-            url = EXCLUDED.url, 
-            title = EXCLUDED.title, 
-            date = EXCLUDED.date, 
-            text_content = EXCLUDED.text_content
+        INSERT OR REPLACE INTO circular_cache (id, url, title, date, text_content)
+        VALUES (?, ?, ?, ?, ?)
     """, (circular_id, url, title, date, text_content))
     conn.commit()
     conn.close()
@@ -128,7 +119,7 @@ def main():
         index_links = []
         for a in soup.find_all("a", href=True):
             href = a["href"]
-            if "BS_CircularIndexDisplay.aspx%sId=" in href:
+            if "BS_CircularIndexDisplay.aspx?Id=" in href:
                 # Get the link text (e.g. RBI/2026-2027/113...)
                 ref_num = a.get_text().strip()
                 # Parse date from adjacent table cells if possible, or just the link text
